@@ -1,9 +1,16 @@
 import type { LucideIcon } from 'lucide-react'
-import { Filter, Globe, Monitor, MonitorPlay, Palette, Radio } from 'lucide-react'
+import { Filter, Globe, HeartHandshake, Monitor, MonitorPlay, Palette, Radio } from 'lucide-react'
 import { cn } from '../../../shared/lib/cn'
 import type { getConfigI18n } from '../../../shared/i18n'
 
-export type ConfigSection = 'general' | 'channels' | 'appearance' | 'obs' | 'live' | 'filters'
+export type ConfigSection =
+  | 'general'
+  | 'channels'
+  | 'appearance'
+  | 'obs'
+  | 'live'
+  | 'filters'
+  | 'donations'
 
 type SidebarI18n = ReturnType<typeof getConfigI18n>
 
@@ -14,6 +21,7 @@ type SidebarLabelKey =
   | 'sidebarObs'
   | 'sidebarLive'
   | 'sidebarFilters'
+  | 'sidebarDonations'
 
 const SECTIONS: { id: ConfigSection; icon: LucideIcon; labelKey: SidebarLabelKey }[] = [
   { id: 'general', icon: Globe, labelKey: 'sidebarGeneral' },
@@ -21,7 +29,8 @@ const SECTIONS: { id: ConfigSection; icon: LucideIcon; labelKey: SidebarLabelKey
   { id: 'appearance', icon: Palette, labelKey: 'sidebarAppearance' },
   { id: 'obs', icon: MonitorPlay, labelKey: 'sidebarObs' },
   { id: 'live', icon: Monitor, labelKey: 'sidebarLive' },
-  { id: 'filters', icon: Filter, labelKey: 'sidebarFilters' }
+  { id: 'filters', icon: Filter, labelKey: 'sidebarFilters' },
+  { id: 'donations', icon: HeartHandshake, labelKey: 'sidebarDonations' }
 ]
 
 type SidebarProps = {

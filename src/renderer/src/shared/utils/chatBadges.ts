@@ -11,6 +11,10 @@ export type ChatBadge = {
   imageUrl?: string
   label?: string
   wide?: boolean
+  role?: string
+  position?: 'left' | 'right'
+  backgroundColor?: string
+  textColor?: string
   sortOrder?: number
   twitch?: {
     setId: string
@@ -350,49 +354,5 @@ export function mapYouTubeAuthorBadges(rawBadges: unknown): ChatBadge[] {
         imageUrl
       }
     ]
-  })
-}
-
-export function mapTikTokUserBadges(data: unknown): ChatBadge[] {
-  if (!data || typeof data !== 'object') return []
-
-  const root = data as Record<string, any>
-  const lists = [root.user?.badgeList, root.user?.userBadges, root.userBadges, root.badgeList]
-  const badges: ChatBadge[] = []
-
-  for (const list of lists) {
-    if (!Array.isArray(list)) continue
-
-    for (const [index, item] of list.entries()) {
-      const imageUrl = firstImageUrl(
-        item?.url,
-        item?.imageUrl,
-        item?.combine?.icon?.url?.urlList,
-        item?.icon?.url?.urlList,
-        item?.icon?.url,
-        item?.badgeScene?.icon?.url?.urlList
-      )
-      if (!imageUrl) continue
-      badges.push({
-        id: `tiktok-${index}-${imageUrl}`,
-        title: item?.displayType || item?.combine?.str || 'TikTok',
-        imageUrl
-      })
-    }
-  }
-
-  if (root.user?.isModerator || root.isModerator) {
-    badges.unshift({
-      id: 'tiktok-moderator',
-      title: 'Moderator',
-      imageUrl: roleBadgeIcon('moderator')
-    })
-  }
-
-  const seen = new Set<string>()
-  return badges.filter((badge) => {
-    if (!badge.imageUrl || seen.has(badge.imageUrl)) return false
-    seen.add(badge.imageUrl)
-    return true
   })
 }

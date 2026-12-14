@@ -1,3 +1,5 @@
+import { DEFAULT_CHAT_APPEARANCE } from '../../../shared/chatAppearance'
+
 const DEFAULT_IGNORED_BOTS = [
   '9kmmrbot',
   'blerp',
@@ -109,6 +111,7 @@ export const defaultConfigData = {
     linkImages: false
   },
   appearance: {
+    ...DEFAULT_CHAT_APPEARANCE,
     platformColorDot: false
   }
 }

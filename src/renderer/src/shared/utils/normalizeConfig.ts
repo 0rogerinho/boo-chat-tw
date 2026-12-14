@@ -6,6 +6,7 @@ import type { DisplayAppearance, TConfigDataProps } from '../store/useConfigStor
 import { normalizeHexColor } from './color'
 import { parseTtsVoice } from '../constants/ttsVoices'
 import { parseTtsEnabled, parseTtsRate, parseTtsReadAuthor, parseTtsVolume } from './messageTts'
+import { parseChatEventHighlight, parseChatMessageLayout } from '../../../../shared/chatAppearance'
 
 function clampMessageSoundVolume(value: unknown, fallback: number): number {
   const n = typeof value === 'number' ? value : typeof value === 'string' ? parseFloat(value) : NaN
@@ -103,6 +104,7 @@ export function normalizeStoredConfig(
   partial: Partial<TConfigDataProps> | undefined | null
 ): TConfigDataProps {
   const merged = { ...DEFAULT_CONFIG_DATA, ...partial } as TConfigDataProps
+  const eventOpacity = merged.appearance?.eventHighlightOpacity
   return {
     ...merged,
     language: normalizeLanguage(merged.language),
@@ -170,7 +172,14 @@ export function normalizeStoredConfig(
     appearance: {
       ...DEFAULT_CONFIG_DATA.appearance,
       ...merged.appearance,
-      platformColorDot: merged.appearance?.platformColorDot === true
+      platformColorDot: merged.appearance?.platformColorDot === true,
+      messageLayout: parseChatMessageLayout(merged.appearance?.messageLayout),
+      eventHighlight: parseChatEventHighlight(merged.appearance?.eventHighlight),
+      eventHighlightColor: normalizeHexColor(merged.appearance?.eventHighlightColor, '') || null,
+      eventHighlightOpacity:
+        typeof eventOpacity === 'number' && Number.isFinite(eventOpacity)
+          ? clampBackgroundOpacity(eventOpacity, 100)
+          : null
     }
   }
 }

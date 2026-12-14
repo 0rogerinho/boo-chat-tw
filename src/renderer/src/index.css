@@ -176,6 +176,17 @@
   font-family: "Open sans", sans-serif;
 }
 
+@font-face {
+  font-family: 'Open Sans Variable';
+  src: url('./shared/fonts/OpenSans.ttf') format('truetype');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.tiktok-action-text {
+  font-family: 'Open Sans Variable', system-ui, sans-serif;
+}
 
 /* Estilo para esconder o scroll */
 .scroll-none {
@@ -204,22 +215,30 @@
 
 .text-outline {
   color: #fff;
+  font-weight: 500;
+}
+
+.text-outline,
+.tiktok-action-author {
   text-shadow:
     0.5px 0.5px 0.5px rgba(0, 0, 0, 0.8),
     -0.5px 0.5px 0.5px rgba(0, 0, 0, 0.8),
     -0.5px -0.5px 0.5px rgba(0, 0, 0, 0.8),
     0.5px -0.5px 0.5px rgba(0, 0, 0, 0.8);
-  font-weight: 500;
 }
 
 .text-outline-two {
   color: #fff;
+  font-weight: 400;
+}
+
+.text-outline-two,
+.tiktok-action-text {
   text-shadow:
     0.6px 0.6px 0.6px rgba(0, 0, 0, 0.8),
     -0.6px 0.6px 0.6px rgba(0, 0, 0, 0.8),
     -0.6px -0.6px 0.6px rgba(0, 0, 0, 0.8),
     0.6px -0.6px 0.6px rgba(0, 0, 0, 0.8);
-  font-weight: 400;
 }
 
 .chat-link-image {

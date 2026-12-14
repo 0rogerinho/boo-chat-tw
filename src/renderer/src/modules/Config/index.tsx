@@ -8,6 +8,7 @@ import { TtsSetting } from './components/TtsSetting'
 import { VisibilitySetting } from './components/VisibilitySetting'
 import { ObsAppearanceSetting } from './components/ObsAppearanceSetting'
 import { AppearanceSetting } from './components/AppearanceSetting'
+import { DonationsSection } from './components/DonationsSection'
 import { ChannelField } from './components/ChannelField'
 import { PrimaryAction, SettingCard, SettingSwitch, settingStackClass } from './components/SettingUi'
 import { DEFAULT_CONFIG_DATA } from '../../shared/constants/defaultConfig'
@@ -17,7 +18,18 @@ import { ErrorNotification, SuccessNotification } from '../../shared/components/
 import { getMessageSoundLabels, parseMessageSound } from '../../shared/constants/messageSounds'
 import { APP_LANGUAGE_OPTIONS, getConfigI18n, normalizeLanguage } from '../../shared/i18n'
 import { useModel } from './hooks/useModel'
-import { ChevronDown, Copy, Filter, Image, Info, Languages, Link2, MessagesSquare, Monitor, Smile } from 'lucide-react'
+import {
+  ChevronDown,
+  Copy,
+  Filter,
+  Image,
+  Info,
+  Languages,
+  Link2,
+  MessagesSquare,
+  Monitor,
+  Smile
+} from 'lucide-react'
 import twitchLogo from '../../shared/assets/twitch-logo.png'
 import kickLogo from '../../shared/assets/kick-logo.webp'
 import youtubeLogo from '../../shared/assets/youtube-logo.png'
@@ -140,6 +152,8 @@ export const Config = () => {
 
         <form className="flex flex-1 min-w-0 flex-col" onSubmit={handleUpdateConfig}>
           <div className="flex-1 overflow-y-auto scroll px-6 py-5 space-y-5">
+            {section === 'donations' && <DonationsSection i18n={i18n} />}
+
             {section === 'general' && (
               <div className="space-y-3">
                 <SectionHeader title={i18n.sidebarGeneral} description={i18n.sidebarGeneralIntro} />
@@ -432,12 +446,29 @@ export const Config = () => {
 
                 <AppearanceSetting
                   i18n={i18n}
+                  language={language}
                   inputClass={inputClass}
                   fontSize={config?.font?.size ?? 14}
                   fontWeight={config?.font?.weight ?? 400}
                   background={config?.background?.background ?? ''}
                   opacity={config?.background?.opacity ?? 30}
                   platformColorDot={config?.appearance?.platformColorDot === true}
+                  messageLayout={
+                    config?.appearance?.messageLayout ?? DEFAULT_CONFIG_DATA.appearance.messageLayout
+                  }
+                  eventHighlight={
+                    config?.appearance?.eventHighlight ?? DEFAULT_CONFIG_DATA.appearance.eventHighlight
+                  }
+                  eventHighlightColor={config?.appearance?.eventHighlightColor ?? null}
+                  eventHighlightOpacity={config?.appearance?.eventHighlightOpacity ?? null}
+                  onMessageLayoutChange={(messageLayout) => updateConfig('appearance', { messageLayout })}
+                  onEventHighlightChange={(eventHighlight) => updateConfig('appearance', { eventHighlight })}
+                  onEventHighlightColorChange={(eventHighlightColor) =>
+                    updateConfig('appearance', { eventHighlightColor })
+                  }
+                  onEventHighlightOpacityChange={(eventHighlightOpacity) =>
+                    updateConfig('appearance', { eventHighlightOpacity })
+                  }
                   onFontSizeChange={(size) =>
                     updateConfig('font', {
                       ...config?.font,
@@ -636,19 +667,21 @@ export const Config = () => {
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-gray-700 bg-gray-900 px-6 py-3">
-            <Button
-              className="w-fit"
-              variant="secondary"
-              type="button"
-              onClick={() => window.electron.ipcRenderer.send('close-config')}
-            >
-              {i18n.cancel}
-            </Button>
-            <Button className="w-fit" type="submit" disabled={isLoading}>
-              {isLoading ? i18n.saving : i18n.save}
-            </Button>
-          </div>
+          {section !== 'donations' && (
+            <div className="flex items-center justify-end gap-2 border-t border-gray-700 bg-gray-900 px-6 py-3">
+              <Button
+                className="w-fit"
+                variant="secondary"
+                type="button"
+                onClick={() => window.electron.ipcRenderer.send('close-config')}
+              >
+                {i18n.cancel}
+              </Button>
+              <Button className="w-fit" type="submit" disabled={isLoading}>
+                {isLoading ? i18n.saving : i18n.save}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </div>

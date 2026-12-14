@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import type { TikTokChatPayload } from '../shared/tiktokChat'
 
 // Custom APIs for renderer
 const api = {
@@ -15,16 +16,9 @@ const api = {
     ipcRenderer.on('tiktok-status', listener)
     return () => ipcRenderer.removeListener('tiktok-status', listener)
   },
-  onTikTokChat: (
-    callback: (payload: {
-      username: string
-      message: string
-      channel: string
-      timestamp: number
-      badges?: Array<{ id: string; title?: string; imageUrl?: string }>
-    }) => void
-  ) => {
-    const listener = (_event: Electron.IpcRendererEvent, payload: any) => callback(payload)
+  onTikTokChat: (callback: (payload: TikTokChatPayload) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, payload: TikTokChatPayload) =>
+      callback(payload)
     ipcRenderer.on('tiktok-chat', listener)
     return () => ipcRenderer.removeListener('tiktok-chat', listener)
   },

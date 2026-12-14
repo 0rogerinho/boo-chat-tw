@@ -1,5 +1,6 @@
 import type { MessageSoundId } from './messageSounds'
 import type { TtsVoiceId } from './ttsVoices'
+import { DEFAULT_CHAT_APPEARANCE } from '../../../../shared/chatAppearance'
 
 const DEFAULT_IGNORED_BOTS = [
   '9kmmrbot',
@@ -115,6 +116,7 @@ export const DEFAULT_CONFIG_DATA = {
     linkImages: false
   },
   appearance: {
+    ...DEFAULT_CHAT_APPEARANCE,
     platformColorDot: false
   }
 }

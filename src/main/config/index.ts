@@ -1,6 +1,7 @@
 import { is } from '@electron-toolkit/utils'
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
+import { DONATION_URL } from '../../shared/donations'
 
 export function createConfigWindow() {
   let win = new BrowserWindow({
@@ -22,6 +23,15 @@ export function createConfigWindow() {
       sandbox: false,
       autoplayPolicy: 'no-user-gesture-required'
     }
+  })
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === DONATION_URL) {
+      void shell.openExternal(DONATION_URL).catch((error) => {
+        console.error('Erro ao abrir o LivePix:', error)
+      })
+    }
+    return { action: 'deny' }
   })
 
   // HMR for renderer base on electron-vite cli.

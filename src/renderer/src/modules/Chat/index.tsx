@@ -17,6 +17,7 @@ import {
 import { cancelMessageTts, speakIncomingChatMessage } from '../../shared/utils/messageTts'
 import { isChatMessageExpired } from '../../shared/utils/messageVisibility'
 import useTiktokChat from './hooks/useTiktokChat'
+import { getTikTokEventText } from '../../shared/i18n'
 import { isElectronRuntime, isLiveRoute, isObsOverlayRoute } from '../../shared/overlay/runtime'
 import { getObsFontStack } from '../../shared/constants/obsFonts'
 import { hexToRgba, safeCssColor } from '../../shared/utils/color'
@@ -24,7 +25,10 @@ import { hydrateChatImages, isSafeDisplayImageUrl } from '../../shared/utils/cha
 import { DEFAULT_CONFIG_DATA } from '../../shared/constants/defaultConfig'
 import type { ChatBadge } from '../../shared/utils/chatBadges'
 import { AuthorBadges } from './components/AuthorBadges'
+import { DonationPrompt } from './components/DonationPrompt'
+import { TikTokActionNotice } from './components/TikTokActionNotice'
 import { hydrateTwshotImages } from '../../shared/utils/twshotImages'
+import type { TikTokChatEvent, TikTokGiftEvent } from '../../../../shared/tiktokChat'
 
 const PLATFORM_DOT_COLORS = {
   twitch: '#9146FF',
@@ -46,6 +50,8 @@ type AllChats = {
   }
   timestamp: number
   channelId?: string
+  eventKind?: TikTokChatEvent['kind']
+  gift?: TikTokGiftEvent
 }[]
 
 export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; live?: boolean }) => {
@@ -79,7 +85,7 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
 
   const { kickChat } = useKickChat()
   const { youtubeChat } = useYouTubeChat()
-  const { tiktokChat } = useTiktokChat()
+  const { tiktokChat, currentJoin } = useTiktokChat()
 
   // Função para obter o logo da plataforma
   const getPlatformLogo = (platform: string) => {
@@ -98,7 +104,7 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
   }
 
   useEffect(() => {
-    const allMessages = [
+    const allMessages: AllChats = [
       ...chat.map((data, index) => ({
         id: data.id || `twitch-${index}-${data.timestamp ?? 0}`,
         platform: 'twitch' as const,
@@ -125,7 +131,9 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
           text: data.message
         },
         timestamp: data.timestamp ?? 0,
-        channelId: data.channelId
+        channelId: data.channelId,
+        eventKind: data.eventKind,
+        gift: data.gift
       })),
       ...kickChat.map((data, index) => ({
         id: data.id || `kick-${index}-${data.timestamp}`,
@@ -162,6 +170,7 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
     const uniqueMessages = allMessages.filter((msg) => {
       if (seenIds.has(msg.id)) return false
       seenIds.add(msg.id)
+      if (msg.eventKind) return true
 
       const contentKey = `${msg.platform}:${msg.channelId ?? ''}:${msg.author.name}:${msg.message.text}:${Math.round(msg.timestamp / 1500)}`
       if (seenContent.has(contentKey)) return false
@@ -183,7 +192,9 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
     const newest = sorted[sorted.length - 1]
     if (!newest) return
 
-    const fingerprint = `${newest.timestamp}:${newest.platform}:${newest.author.name}:${newest.message.text.slice(0, 160)}`
+    const fingerprint = newest.eventKind
+      ? newest.id
+      : `${newest.timestamp}:${newest.platform}:${newest.author.name}:${newest.message.text.slice(0, 160)}`
 
     if (!messageSoundPrimedRef.current) {
       messageSoundPrimedRef.current = true
@@ -229,6 +240,13 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
   const overlayFontWeight = displayAppearance?.font.weight ?? config?.font?.weight ?? 400
   const platformIconSize = 16
   const usePlatformColorDot = config?.appearance?.platformColorDot === true
+  const messageLayout =
+    config?.appearance?.messageLayout ?? DEFAULT_CONFIG_DATA.appearance.messageLayout
+  const eventHighlight =
+    config?.appearance?.eventHighlight ?? DEFAULT_CONFIG_DATA.appearance.eventHighlight
+  const eventHighlightColor = config?.appearance?.eventHighlightColor
+  const eventHighlightOpacity = config?.appearance?.eventHighlightOpacity
+  const stackedLayout = messageLayout === 'stacked'
   const overlayPageBackground = displayAppearance
     ? hexToRgba(displayAppearance.pageBackground.color, displayAppearance.pageBackground.opacity)
     : undefined
@@ -295,11 +313,36 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
       }
     >
       {!isOverlay && !isLiveView && <Header />}
+      {isElectronRuntime && !isTransparentPage && showWindow && config && (
+        <DonationPrompt language={config.language} />
+      )}
+
+      <div
+        role="status"
+        className={cn('flex shrink-0 justify-end px-3', !displayAppearance && 'mt-8')}
+      >
+        {currentJoin && (
+          <div key={currentJoin.id} className="my-1 max-w-full motion-safe:animate-fade-in">
+            <TikTokActionNotice
+              kind="tiktokJoin"
+              message={getTikTokEventText(config?.language, { kind: 'tiktokJoin' })}
+              username={currentJoin.username}
+              badges={currentJoin.badges}
+              fontSize={overlayFontSize}
+              platformColorDot={usePlatformColorDot}
+              messageLayout={messageLayout}
+              highlight={eventHighlight}
+              highlightColor={eventHighlightColor}
+              highlightOpacity={eventHighlightOpacity}
+            />
+          </div>
+        )}
+      </div>
 
       <div
         className={cn(
           'overflow-y-auto overflow-x-hidden flex-1 scroll',
-          displayAppearance ? 'mt-0' : 'mt-8 px-3 pb-3',
+          !displayAppearance && 'px-3 pb-3',
           electronOverlay && 'scroll-none'
         )}
       >
@@ -312,28 +355,52 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
                     index % displayAppearance.messageBackground.colors.length
                   ]
                 : undefined
+              const rowClassName = cn(
+                'flex gap-2 transition-all duration-200 fade-in',
+                displayAppearance ? 'w-full rounded-none px-3 py-1' : 'p-0 rounded-md',
+                !displayAppearance && index % 2 === 0 && 'bg-gray-800/10',
+                electronOverlay && 'bg-transparent'
+              )
+              const backgroundColor = displayAppearance
+                ? hexToRgba(overlayLayer?.color, overlayLayer?.opacity ?? 55)
+                : hexToRgba(config?.background?.background, config?.background?.opacity ?? 100)
+
+              if (data.eventKind) {
+                return (
+                  <div key={data.id} className={rowClassName} style={{ backgroundColor }}>
+                    <TikTokActionNotice
+                      kind={data.eventKind}
+                      gift={data.gift}
+                      language={config?.language}
+                      message={data.message.text}
+                      username={data.author.name}
+                      badges={data.author.badges}
+                      fontSize={overlayFontSize}
+                      platformColorDot={usePlatformColorDot}
+                      messageLayout={messageLayout}
+                      highlight={eventHighlight}
+                      highlightColor={eventHighlightColor}
+                      highlightOpacity={eventHighlightOpacity}
+                    />
+                  </div>
+                )
+              }
+
+              const hasRightBadges = data.author.badges?.some((badge) => badge.position === 'right')
 
               return (
-                <div
-                  className={cn(
-                    'flex gap-2 transition-all duration-200 fade-in',
-                    displayAppearance ? 'w-full rounded-none px-3 py-1' : 'p-0 rounded-md',
-                    !displayAppearance && index % 2 === 0 && 'bg-gray-800/10',
-                    electronOverlay && 'bg-transparent'
-                  )}
-                  style={{
-                    backgroundColor: displayAppearance
-                      ? hexToRgba(overlayLayer?.color, overlayLayer?.opacity ?? 55)
-                      : hexToRgba(
-                          config?.background?.background,
-                          config?.background?.opacity ?? 100
-                        )
-                  }}
-                  key={data.id}
-                >
-                  <div className={cn('items-center min-w-0 inline ')}>
+                <div key={data.id} className={rowClassName} style={{ backgroundColor }}>
+                  <div
+                    className={cn(
+                      'min-w-0',
+                      stackedLayout ? 'flex flex-col items-start leading-tight' : 'inline items-center'
+                    )}
+                  >
                     <span
-                      className="text-outline inline-flex flex-wrap items-center gap-0.5 mr-1"
+                      className={cn(
+                        'text-outline inline-flex flex-wrap items-center gap-0.5',
+                        !stackedLayout && 'mr-1'
+                      )}
                       style={{
                         color: safeCssColor(data.author.color, '#ffffff'),
                         fontSize: `${overlayFontSize}px`,
@@ -368,24 +435,32 @@ export const Chat = ({ overlay = false, live = false }: { overlay?: boolean; liv
                       {data.channelId &&
                         channelAvatars[data.channelId] &&
                         isSafeDisplayImageUrl(channelAvatars[data.channelId]) && (
-                        <img
-                          src={channelAvatars[data.channelId]}
-                          alt={`Avatar do canal ${data.channelId}`}
-                          className="shrink-0 object-cover inline-block align-middle rounded-full"
-                          style={{
-                            width: platformIconSize,
-                            height: platformIconSize,
-                            minWidth: platformIconSize,
-                            minHeight: platformIconSize
-                          }}
-                        />
-                      )}
+                          <img
+                            src={channelAvatars[data.channelId]}
+                            alt={`Avatar do canal ${data.channelId}`}
+                            className="shrink-0 object-cover inline-block align-middle rounded-full"
+                            style={{
+                              width: platformIconSize,
+                              height: platformIconSize,
+                              minWidth: platformIconSize,
+                              minHeight: platformIconSize
+                            }}
+                          />
+                        )}
                       <AuthorBadges badges={data.author.badges} />
-                      <span className="text-nowrap">{data.author.name}:</span>
+                      <span className={stackedLayout ? 'min-w-0 [overflow-wrap:anywhere]' : 'text-nowrap'}>
+                        {data.author.name}
+                        {!stackedLayout && !hasRightBadges && ':'}
+                      </span>
+                      {hasRightBadges && <AuthorBadges badges={data.author.badges} side="right" />}
+                      {hasRightBadges && !stackedLayout && <span>:</span>}
                     </span>
 
                     <div
-                      className="text-white inline text-outline-two break-words mt-0.5 leading-relaxed"
+                      className={cn(
+                        'text-white text-outline-two break-words',
+                        !stackedLayout && 'inline mt-0.5 leading-relaxed'
+                      )}
                       style={{
                         fontSize: `${overlayFontSize}px`,
                         fontWeight: overlayFontWeight

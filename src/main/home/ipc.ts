@@ -1,9 +1,15 @@
 // src/electron/ipc.ts
 import { ipcMain, BrowserWindow, app } from 'electron'
+import { randomUUID } from 'node:crypto'
 import { createConfigWindow } from '../config'
 import { registerConfigIPC } from '../config/ipc'
 import { platform } from '../platform'
-import { TikTokLiveConnection, WebcastEvent } from 'tiktok-live-connector'
+import {
+  MemberMessageAction,
+  TikTokLiveConnection,
+  WebcastBarrageMessage_BarrageType,
+  WebcastEvent
+} from 'tiktok-live-connector'
 import { loadAppConfig } from '../config/store'
 import {
   fetchEmotesApiProxy,
@@ -16,56 +22,10 @@ import { resolveTwshotImage } from '../http/twshot'
 import { broadcastOverlayEvent } from '../overlay/bus'
 import { getLiveUrl, getLocalServerUrl, getOverlayUrl } from '../overlay/server'
 import { synthesizeLocalSpeech } from '../tts/piper'
+import type { TikTokChatEvent, TikTokChatPayload } from '../../shared/tiktokChat'
+import { extractTikTokBadges, type TikTokBadgeMessage } from './tiktokBadges'
+import { firstTikTokImageUrl } from './tiktokImages'
 
-type TikTokBadge = {
-  id: string
-  title?: string
-  imageUrl?: string
-}
-
-function firstImageUrl(...values: unknown[]): string | undefined {
-  for (const value of values) {
-    if (typeof value === 'string' && /^https?:\/\//.test(value)) return value
-    if (Array.isArray(value)) {
-      const nested = firstImageUrl(...value)
-      if (nested) return nested
-    }
-  }
-  return undefined
-}
-
-function extractTikTokBadges(data: any): TikTokBadge[] {
-  const lists = [data?.user?.badgeList, data?.user?.userBadges, data?.userBadges, data?.badgeList]
-  const badges: TikTokBadge[] = []
-
-  for (const list of lists) {
-    if (!Array.isArray(list)) continue
-
-    for (const [index, item] of list.entries()) {
-      const imageUrl = firstImageUrl(
-        item?.url,
-        item?.imageUrl,
-        item?.combine?.icon?.url?.urlList,
-        item?.icon?.url?.urlList,
-        item?.icon?.url,
-        item?.badgeScene?.icon?.url?.urlList
-      )
-      if (!imageUrl) continue
-      badges.push({
-        id: `tiktok-${index}-${imageUrl}`,
-        title: item?.displayType || item?.combine?.str || 'TikTok',
-        imageUrl
-      })
-    }
-  }
-
-  const seen = new Set<string>()
-  return badges.filter((badge) => {
-    if (!badge.imageUrl || seen.has(badge.imageUrl)) return false
-    seen.add(badge.imageUrl)
-    return true
-  })
-}
 export type configData = {
   channel: string
 }
@@ -82,12 +42,13 @@ type TikTokStatusPayload = {
   roomId?: string
 }
 
-type TikTokChatPayload = {
-  username: string
-  message: string
-  channel: string
-  timestamp: number
-  badges?: TikTokBadge[]
+type TikTokMessageData = TikTokBadgeMessage & {
+  nickname?: string
+  uniqueId?: string
+  user?: { nickname?: string; uniqueId?: string }
+  comment?: string
+  common?: { msgId?: string }
+  msgId?: string
 }
 
 function formatRetryAfter(ms: number): string {
@@ -149,35 +110,86 @@ function sendTikTokChat(payload: TikTokChatPayload) {
 
 export async function connectTikTokChannel(rawChannel: string) {
   const channel = rawChannel?.trim().replace(/^@/, '')
-  const currentToken = ++tiktokConnectToken
 
   if (!channel) {
     return { success: false, error: 'Canal do TikTok inválido.' }
   }
 
+  if (tiktokClient && tiktokChannel === channel) {
+    return { success: true, alreadyConnected: true }
+  }
+
+  const currentToken = ++tiktokConnectToken
   try {
-    if (tiktokClient && tiktokChannel === channel) {
-      return { success: true, alreadyConnected: true }
-    }
-
     await disconnectTikTok()
+    if (currentToken !== tiktokConnectToken) return { success: false, cancelled: true }
 
-    const bindChatListener = (client: TikTokLiveConnection) => {
-      client.on(WebcastEvent.CHAT, (data: any) => {
-        if (currentToken !== tiktokConnectToken || tiktokChannel !== channel) return
+    const language = (loadAppConfig().data as { language?: string } | null)?.language ?? 'pt-BR'
+    const usePortuguese = language === 'pt-BR'
+    const giftCatalog = new Map<string, { name?: string; imageUrl?: string }>()
 
-        sendTikTokChat({
-          username: data?.nickname || data?.user?.nickname || 'TikTok',
-          message: data?.comment || '',
+    const bindChatListeners = (client: TikTokLiveConnection) => {
+      const publish = (data: TikTokMessageData, event?: TikTokChatEvent) => {
+        if (currentToken !== tiktokConnectToken || tiktokClient !== client) return
+
+        const username =
+          data.nickname || data.user?.nickname || data.uniqueId || data.user?.uniqueId
+        if (event?.kind === 'tiktokJoin' && !username) return
+
+        const payload = {
+          username: username || 'TikTok',
           channel,
           timestamp: Date.now(),
           badges: extractTikTokBadges(data)
+        }
+
+        if (event) {
+          const messageId = data.common?.msgId || data.msgId
+          const eventId = messageId && messageId !== '0' ? messageId : randomUUID()
+          sendTikTokChat({ ...payload, id: `tiktok-${channel}-${event.kind}-${eventId}`, event })
+        } else {
+          sendTikTokChat({ ...payload, message: data?.comment || '' })
+        }
+      }
+
+      client.on(WebcastEvent.CHAT, (data) => publish(data))
+      client.on(WebcastEvent.MEMBER, (data) => {
+        if (data.action === MemberMessageAction.JOINED) {
+          publish(data, { kind: 'tiktokJoin' })
+        }
+      })
+      client.on(WebcastEvent.FOLLOW, (data) => publish(data, { kind: 'tiktokFollow' }))
+      client.on(WebcastEvent.SHARE, (data) => publish(data, { kind: 'tiktokShare' }))
+      client.on(WebcastEvent.BARRAGE, (data) => {
+        if (data.msgType !== WebcastBarrageMessage_BarrageType.BARRAGE_TYPE_SUBSCRIBE) return
+
+        const user =
+          data.content?.piecesList.find((piece) => piece.userValue?.user)?.userValue?.user ??
+          data.common?.displayText?.piecesList.find((piece) => piece.userValue?.user)?.userValue?.user
+        publish({ ...data, user }, { kind: 'tiktokSubscribe' })
+      })
+      client.on(WebcastEvent.GIFT, (data) => {
+        const details = data.giftDetails
+        const giftId = String(data.giftId)
+        const gift = giftCatalog.get(giftId)
+        const imageUrl = firstTikTokImageUrl(details?.giftImage, details?.icon, details?.previewImage)
+        if (data.giftId > 0 && imageUrl && imageUrl !== gift?.imageUrl) {
+          giftCatalog.set(giftId, { ...gift, imageUrl })
+        }
+        if (details?.giftType === 1 && !data.repeatEnd) return
+
+        publish(data, {
+          kind: 'tiktokGift',
+          giftName: details?.giftName,
+          giftNamePtBr: usePortuguese ? gift?.name : undefined,
+          giftImageUrl: imageUrl ?? gift?.imageUrl,
+          count: Number(data.repeatCount) || 1
         })
       })
     }
 
-    let client = createTikTokClient(channel, false)
-    bindChatListener(client)
+    let client = createTikTokClient(channel, usePortuguese)
+    bindChatListeners(client)
     tiktokClient = client
     tiktokChannel = channel
 
@@ -202,9 +214,10 @@ export async function connectTikTokChannel(rawChannel: string) {
         // ignora erros de cleanup da tentativa inicial
       }
       client.removeAllListeners()
+      if (currentToken !== tiktokConnectToken) return { success: false, cancelled: true }
 
-      client = createTikTokClient(channel, true)
-      bindChatListener(client)
+      client = createTikTokClient(channel, usePortuguese, true)
+      bindChatListeners(client)
       tiktokClient = client
       tiktokChannel = channel
       state = await client.connect()
@@ -222,8 +235,31 @@ export async function connectTikTokChannel(rawChannel: string) {
 
     sendTikTokStatus({ status: 'connected', roomId: String(state.roomId ?? '') })
 
+    if (state.roomId) {
+      void client
+        .fetchAvailableGifts()
+        .then((gifts: unknown) => {
+          if (currentToken !== tiktokConnectToken || !Array.isArray(gifts)) return
+
+          for (const gift of gifts) {
+            if (gift?.id == null) continue
+
+            const giftId = String(gift.id)
+            giftCatalog.set(giftId, {
+              name: typeof gift.name === 'string' ? gift.name.trim() : undefined,
+              imageUrl: giftCatalog.get(giftId)?.imageUrl ?? firstTikTokImageUrl(gift.image, gift.icon)
+            })
+          }
+        })
+        .catch(() => {
+          // Gift notifications can still use the name from the event.
+        })
+    }
+
     return { success: true, roomId: state.roomId }
   } catch (error) {
+    if (currentToken !== tiktokConnectToken) return { success: false, cancelled: true }
+
     const friendlyMessage = getTikTokFriendlyErrorMessage(error)
 
     console.error('Erro ao conectar TikTok:', error)
@@ -248,27 +284,42 @@ export async function disconnectTikTokChannel() {
 }
 
 async function disconnectTikTok() {
-  if (!tiktokClient) return
+  const client = tiktokClient
+  if (!client) return
+
+  tiktokClient = null
+  tiktokChannel = null
 
   try {
-    await tiktokClient.disconnect()
+    await client.disconnect()
   } catch (error) {
     console.error('Erro ao desconectar TikTok:', error)
   } finally {
-    tiktokClient.removeAllListeners()
-    tiktokClient = null
-    tiktokChannel = null
-    sendTikTokStatus({ status: 'disconnected' })
+    client.removeAllListeners()
+    if (!tiktokClient) sendTikTokStatus({ status: 'disconnected' })
   }
 }
 
-function createTikTokClient(channel: string, fallback = false): TikTokLiveConnection {
-  if (!fallback) {
-    return new TikTokLiveConnection(channel)
-  }
+function createTikTokClient(
+  channel: string,
+  usePortuguese: boolean,
+  fallback = false
+): TikTokLiveConnection {
+  const localeOptions = usePortuguese
+    ? {
+        webClientParams: {
+          app_language: 'pt-BR',
+          browser_language: 'pt-BR',
+          webcast_language: 'pt-BR'
+        },
+        webClientHeaders: { 'Accept-Language': 'pt-BR,pt;q=0.9' }
+      }
+    : undefined
+  if (!fallback) return new TikTokLiveConnection(channel, localeOptions)
 
   // Fallback para casos em que o endpoint WS retorna HTTP 200
   return new TikTokLiveConnection(channel, {
+    ...localeOptions,
     connectWithUniqueId: true,
     fetchRoomInfoOnConnect: false,
     wsClientHeaders: {

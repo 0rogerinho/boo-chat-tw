@@ -1,17 +1,10 @@
 import { isElectronRuntime } from './runtime'
+import type { TikTokChatPayload } from '../../../../shared/tiktokChat'
 
 type TikTokStatusPayload = {
   status: 'connected' | 'disconnected' | 'error'
   message?: string
   roomId?: string
-}
-
-type TikTokChatPayload = {
-  username: string
-  message: string
-  channel: string
-  timestamp: number
-  badges?: Array<{ id: string; title?: string; imageUrl?: string }>
 }
 
 type IpcListener = (...args: any[]) => void

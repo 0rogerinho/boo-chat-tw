@@ -58,7 +58,11 @@ function ReleaseNotesList({
   if (!hasReleaseNotes(notes)) return null
 
   return (
-    <div className="mt-2 max-h-36 space-y-2 overflow-y-auto pr-0.5">
+    <section
+      aria-label={i18n.notesHeading}
+      tabIndex={0}
+      className="mt-2.5 max-h-40 space-y-2 overflow-y-auto rounded-sm border-t border-gray-700 pt-2 pr-1 focus-visible:outline focus-visible:outline-primary-400"
+    >
       {NOTE_SECTIONS.map(({ key, icon: Icon, label }) => {
         const items = notes[key]
         if (items.length === 0) return null
@@ -71,7 +75,7 @@ function ReleaseNotesList({
             </p>
             <ul className="mt-1 space-y-0.5">
               {items.map((item, index) => (
-                <li key={`${key}-${index}`} className="flex gap-1.5 text-[11px] leading-relaxed text-gray-400">
+                <li key={`${key}-${index}`} className="flex gap-1.5 text-xs leading-relaxed text-gray-300">
                   <span className="mt-1.5 size-1 shrink-0 rounded-full bg-gray-500" />
                   <span>{item}</span>
                 </li>
@@ -80,7 +84,7 @@ function ReleaseNotesList({
           </div>
         )
       })}
-    </div>
+    </section>
   )
 }
 

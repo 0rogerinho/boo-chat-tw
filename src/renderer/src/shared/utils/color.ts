@@ -1,3 +1,22 @@
+const CHAT_AUTHOR_COLORS = [
+  '#f87171',
+  '#fbbf24',
+  '#4ade80',
+  '#2dd4bf',
+  '#38bdf8',
+  '#818cf8',
+  '#c084fc',
+  '#f472b6'
+]
+
+export function getChatAuthorColor(username: string): string {
+  let hash = 0
+  for (let index = 0; index < username.length; index++) {
+    hash = ((hash << 5) - hash + username.charCodeAt(index)) | 0
+  }
+  return CHAT_AUTHOR_COLORS[Math.abs(hash) % CHAT_AUTHOR_COLORS.length]
+}
+
 export function hexToRgba(hexColor: string | undefined, opacityPercent: number): string | undefined {
   if (!hexColor) return undefined
 

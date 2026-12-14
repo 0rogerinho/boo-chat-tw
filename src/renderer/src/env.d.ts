@@ -19,13 +19,7 @@ interface Window {
       callback: (payload: { status: 'connected' | 'disconnected' | 'error'; message?: string; roomId?: string }) => void
     ) => () => void
     onTikTokChat: (
-      callback: (payload: {
-        username: string
-        message: string
-        channel: string
-        timestamp: number
-        badges?: Array<{ id: string; title?: string; imageUrl?: string }>
-      }) => void
+      callback: (payload: import('../../shared/tiktokChat').TikTokChatPayload) => void
     ) => () => void
     checkForUpdates: () => Promise<any>
     downloadUpdate: () => Promise<any>

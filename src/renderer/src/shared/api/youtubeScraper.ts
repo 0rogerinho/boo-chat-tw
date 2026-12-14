@@ -1,5 +1,6 @@
 import type { ChatBadge } from '../utils/chatBadges'
 import { mapYouTubeAuthorBadges } from '../utils/chatBadges'
+import { getChatAuthorColor } from '../utils/color'
 
 // YouTube Scraper Service - Método gratuito sem limites de quota
 export interface ScrapedChannel {
@@ -440,7 +441,7 @@ class YouTubeScraperService {
             id: `alt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
             author: {
               name: authorName,
-              color: this.generateUserColor(authorName)
+              color: getChatAuthorColor(authorName)
             },
             message: {
               text: messageText
@@ -648,7 +649,7 @@ class YouTubeScraperService {
         id: `scraped_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         author: {
           name: authorName,
-          color: this.generateUserColor(authorName),
+          color: getChatAuthorColor(authorName),
           badges: mapYouTubeAuthorBadges(renderer.authorBadges)
         },
         message: {
@@ -660,22 +661,6 @@ class YouTubeScraperService {
       console.error('Erro ao parsear renderer:', error)
       return null
     }
-  }
-
-  // Gerar cor para usuário
-  private generateUserColor(username: string): string {
-    let hash = 0
-    for (let i = 0; i < username.length; i++) {
-      const char = username.charCodeAt(i)
-      hash = (hash << 5) - hash + char
-      hash = hash & hash
-    }
-
-    const hue = Math.abs(hash) % 360
-    const saturation = 70 + (Math.abs(hash) % 30)
-    const lightness = 50 + (Math.abs(hash) % 20)
-
-    return `hsl(${hue}, ${saturation}%, ${lightness}%)`
   }
 }
 

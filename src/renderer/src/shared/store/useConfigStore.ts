@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { MessageSoundId } from '../constants/messageSounds'
 import type { TtsVoiceId } from '../constants/ttsVoices'
 import type { AppLanguageCode } from '../i18n'
+import type { ChatEventHighlight, ChatMessageLayout } from '../../../../shared/chatAppearance'
 
 export type DisplayAppearance = {
   font: {
@@ -69,6 +70,10 @@ export type TConfigDataProps = {
   }
   appearance: {
     platformColorDot: boolean
+    messageLayout: ChatMessageLayout
+    eventHighlight: ChatEventHighlight
+    eventHighlightColor: string | null
+    eventHighlightOpacity: number | null
   }
   language: AppLanguageCode
 }

@@ -1,3 +1,5 @@
+import type { TikTokChatEvent, TikTokGiftEvent } from '../../../../shared/tiktokChat'
+
 export const APP_LANGUAGE_OPTIONS = [
   { code: 'pt-BR', label: 'Portugues (Brasil)' },
   { code: 'en-US', label: 'English (US)' },
@@ -147,6 +149,12 @@ type ConfigI18nText = {
   liveMessageBgTitle: string
   liveMessageBgHelp: string
   sidebarFilters: string
+  sidebarDonations: string
+  donationsHeading: string
+  donationsDescription: string
+  donationTitle: string
+  donationOrMore: string
+  donateViaLivePix: string
   sidebarFiltersIntro: string
   messageVisibilityTitle: string
   messageVisibilitySystemTitle: string
@@ -317,6 +325,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Cada mensagem usa a proxima cor da lista, e depois recomeca do inicio. Exemplo: cor 1, cor 2, cor 1, cor 2...',
     sidebarFilters: 'Filtros',
     sidebarFiltersIntro: 'Esconda mensagens de bots e nicks que voce nao quer ver no chat.',
+    sidebarDonations: 'Doações',
+    donationsHeading: 'Apoie o BooChat',
+    donationsDescription:
+      'Se quiser apoiar o projeto, sua doação ajuda a manter o BooChat e a continuar desenvolvendo melhorias para o aplicativo.',
+    donationTitle: 'Contribuição voluntária',
+    donationOrMore: 'ou mais',
+    donateViaLivePix: 'Doar pelo LivePix',
     messageVisibilityTitle: 'Visibilidade das mensagens',
     messageVisibilitySystemTitle: 'Mensagens de conexao',
     messageVisibilitySystemHelp:
@@ -497,6 +512,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Each message uses the next color in the list, then starts over. Example: color 1, color 2, color 1, color 2...',
     sidebarFilters: 'Filters',
     sidebarFiltersIntro: 'Hide messages from bots and nicks you do not want in chat.',
+    sidebarDonations: 'Donations',
+    donationsHeading: 'Support BooChat',
+    donationsDescription:
+      'If you would like to support the project, your donation helps keep BooChat running and supports continued development and improvements.',
+    donationTitle: 'Voluntary contribution',
+    donationOrMore: 'or more',
+    donateViaLivePix: 'Donate via LivePix',
     messageVisibilityTitle: 'Message visibility',
     messageVisibilitySystemTitle: 'Connection messages',
     messageVisibilitySystemHelp:
@@ -678,6 +700,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Cada mensaje usa el siguiente color de la lista y luego vuelve a empezar. Ejemplo: color 1, color 2, color 1, color 2...',
     sidebarFilters: 'Filtros',
     sidebarFiltersIntro: 'Oculta mensajes de bots y nicks que no quieres ver en el chat.',
+    sidebarDonations: 'Donaciones',
+    donationsHeading: 'Apoya a BooChat',
+    donationsDescription:
+      'Si quieres apoyar el proyecto, tu donación ayuda a mantener BooChat en funcionamiento y a seguir mejorando la aplicación.',
+    donationTitle: 'Aportación voluntaria',
+    donationOrMore: 'o más',
+    donateViaLivePix: 'Donar por LivePix',
     messageVisibilityTitle: 'Visibilidad de mensajes',
     messageVisibilitySystemTitle: 'Mensajes de conexion',
     messageVisibilitySystemHelp:
@@ -859,6 +888,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Chaque message utilise la couleur suivante de la liste, puis recommence. Exemple : couleur 1, couleur 2, couleur 1, couleur 2...',
     sidebarFilters: 'Filtres',
     sidebarFiltersIntro: 'Masquez les messages des bots et des nicks que vous ne voulez pas voir.',
+    sidebarDonations: 'Dons',
+    donationsHeading: 'Soutenez BooChat',
+    donationsDescription:
+      'Si vous souhaitez soutenir le projet, votre don aide à maintenir BooChat et à poursuivre le développement et les améliorations de l’application.',
+    donationTitle: 'Contribution volontaire',
+    donationOrMore: 'ou plus',
+    donateViaLivePix: 'Faire un don via LivePix',
     messageVisibilityTitle: 'Visibilite des messages',
     messageVisibilitySystemTitle: 'Messages de connexion',
     messageVisibilitySystemHelp:
@@ -1040,6 +1076,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Jede Nachricht nutzt die naechste Farbe der Liste und beginnt dann von vorn. Beispiel: Farbe 1, Farbe 2, Farbe 1, Farbe 2...',
     sidebarFilters: 'Filter',
     sidebarFiltersIntro: 'Blende Nachrichten von Bots und Nicks aus, die du nicht sehen willst.',
+    sidebarDonations: 'Spenden',
+    donationsHeading: 'BooChat unterstützen',
+    donationsDescription:
+      'Wenn du das Projekt unterstützen möchtest, hilft deine Spende dabei, BooChat zu betreiben und die App weiterzuentwickeln.',
+    donationTitle: 'Freiwilliger Beitrag',
+    donationOrMore: 'oder mehr',
+    donateViaLivePix: 'Über LivePix spenden',
     messageVisibilityTitle: 'Sichtbarkeit der Nachrichten',
     messageVisibilitySystemTitle: 'Verbindungsnachrichten',
     messageVisibilitySystemHelp:
@@ -1221,6 +1264,13 @@ const CONFIG_I18N: Record<AppLanguageCode, ConfigI18nText> = {
       'Ogni messaggio usa il colore successivo della lista e poi ricomincia. Esempio: colore 1, colore 2, colore 1, colore 2...',
     sidebarFilters: 'Filtri',
     sidebarFiltersIntro: 'Nascondi i messaggi di bot e nick che non vuoi vedere in chat.',
+    sidebarDonations: 'Donazioni',
+    donationsHeading: 'Sostieni BooChat',
+    donationsDescription:
+      'Se vuoi sostenere il progetto, la tua donazione aiuta a mantenere BooChat e a continuare a sviluppare e migliorare l’app.',
+    donationTitle: 'Contributo volontario',
+    donationOrMore: 'o più',
+    donateViaLivePix: 'Dona tramite LivePix',
     messageVisibilityTitle: 'Visibilita dei messaggi',
     messageVisibilitySystemTitle: 'Messaggi di connessione',
     messageVisibilitySystemHelp:
@@ -1257,12 +1307,134 @@ export function getConfigI18n(language: unknown): ConfigI18nText {
   return CONFIG_I18N[normalizeLanguage(language)]
 }
 
+const CHAT_APPEARANCE_I18N = {
+  'pt-BR': {
+    title: 'Layout e destaques do chat',
+    layout: 'Posição do nome',
+    layouts: { inline: 'Na mesma linha da mensagem', stacked: 'Acima da mensagem' },
+    highlight: 'Destaque das ações do TikTok',
+    highlightColor: 'Cor do destaque',
+    defaultHighlightColors: 'Cor padrão de cada ação',
+    customHighlightColor: 'Cor personalizada',
+    highlightOpacity: 'Opacidade do destaque',
+    resetHighlightOpacity: 'Usar opacidade padrão',
+    highlights: {
+      standard: 'Fundo padrão do chat',
+      accent: 'Faixa lateral',
+      tinted: 'Fundo com cor suave',
+      outlined: 'Contorno colorido'
+    },
+    preview: 'Prévia do chat',
+    sampleMessage: 'Olá, pessoal!'
+  },
+  'en-US': {
+    title: 'Chat layout and highlights',
+    layout: 'Name position',
+    layouts: { inline: 'On the same line as the message', stacked: 'Above the message' },
+    highlight: 'TikTok event highlight',
+    highlightColor: 'Highlight color',
+    defaultHighlightColors: 'Default color for each action',
+    customHighlightColor: 'Custom color',
+    highlightOpacity: 'Highlight opacity',
+    resetHighlightOpacity: 'Use default opacity',
+    highlights: {
+      standard: 'Default chat background',
+      accent: 'Side accent',
+      tinted: 'Soft tint',
+      outlined: 'Colored outline'
+    },
+    preview: 'Chat preview',
+    sampleMessage: 'Hi, everyone!'
+  },
+  'es-ES': {
+    title: 'Diseño y destacados del chat',
+    layout: 'Posición del nombre',
+    layouts: { inline: 'En la misma línea del mensaje', stacked: 'Encima del mensaje' },
+    highlight: 'Estilo para las acciones de TikTok',
+    highlightColor: 'Color del destacado',
+    defaultHighlightColors: 'Color predeterminado de cada acción',
+    customHighlightColor: 'Color personalizado',
+    highlightOpacity: 'Opacidad del destacado',
+    resetHighlightOpacity: 'Usar opacidad predeterminada',
+    highlights: {
+      standard: 'Fondo predeterminado del chat',
+      accent: 'Franja lateral',
+      tinted: 'Fondo de color suave',
+      outlined: 'Contorno de color'
+    },
+    preview: 'Vista previa del chat',
+    sampleMessage: '¡Hola a todos!'
+  },
+  'fr-FR': {
+    title: 'Disposition et styles du chat',
+    layout: 'Position du nom',
+    layouts: { inline: 'Sur la même ligne que le message', stacked: 'Au-dessus du message' },
+    highlight: 'Style des événements TikTok',
+    highlightColor: 'Couleur de mise en évidence',
+    defaultHighlightColors: 'Couleur par défaut de chaque action',
+    customHighlightColor: 'Couleur personnalisée',
+    highlightOpacity: 'Opacité de la mise en évidence',
+    resetHighlightOpacity: 'Utiliser l’opacité par défaut',
+    highlights: {
+      standard: 'Fond par défaut du chat',
+      accent: 'Bande latérale',
+      tinted: 'Fond légèrement teinté',
+      outlined: 'Contour coloré'
+    },
+    preview: 'Aperçu du chat',
+    sampleMessage: 'Salut tout le monde !'
+  },
+  'de-DE': {
+    title: 'Chat-Layout und Hervorhebungen',
+    layout: 'Position des Namens',
+    layouts: { inline: 'Auf derselben Zeile wie die Nachricht', stacked: 'Über der Nachricht' },
+    highlight: 'Hervorhebung für TikTok-Ereignisse',
+    highlightColor: 'Farbe der Hervorhebung',
+    defaultHighlightColors: 'Standardfarbe je Aktion',
+    customHighlightColor: 'Benutzerdefinierte Farbe',
+    highlightOpacity: 'Deckkraft der Hervorhebung',
+    resetHighlightOpacity: 'Standarddeckkraft verwenden',
+    highlights: {
+      standard: 'Standard-Chat-Hintergrund',
+      accent: 'Farbiger Seitenstreifen',
+      tinted: 'Dezent getönter Hintergrund',
+      outlined: 'Farbiger Rahmen'
+    },
+    preview: 'Chat-Vorschau',
+    sampleMessage: 'Hallo zusammen!'
+  },
+  'it-IT': {
+    title: 'Layout e stili della chat',
+    layout: 'Posizione del nome',
+    layouts: { inline: 'Sulla stessa riga del messaggio', stacked: 'Sopra il messaggio' },
+    highlight: 'Stile per gli eventi TikTok',
+    highlightColor: 'Colore del risalto',
+    defaultHighlightColors: 'Colore predefinito per ogni azione',
+    customHighlightColor: 'Colore personalizzato',
+    highlightOpacity: 'Opacità del risalto',
+    resetHighlightOpacity: 'Usa l’opacità predefinita',
+    highlights: {
+      standard: 'Sfondo predefinito della chat',
+      accent: 'Fascia laterale',
+      tinted: 'Sfondo leggermente colorato',
+      outlined: 'Contorno colorato'
+    },
+    preview: 'Anteprima della chat',
+    sampleMessage: 'Ciao a tutti!'
+  }
+}
+
+export function getChatAppearanceI18n(language: unknown) {
+  return CHAT_APPEARANCE_I18N[normalizeLanguage(language)]
+}
+
 const CHAT_SYSTEM_I18N = {
   'pt-BR': {
     connectLabel: 'CONEXAO',
     helpLabel: 'AJUDA',
     connecting: 'Conectando com o canal "{channel}"...',
     connected: 'Conectado ao chat de "{channel}"',
+    waitingForYouTubeLive: 'Aguardando o chat ao vivo de "{channel}"...',
     channelNotFound: 'O canal {channel} nao foi encontrado',
     connectionFailed: 'Nao foi possivel conectar ao chat da Kick de "{channel}"',
     overlayHelp:
@@ -1273,6 +1445,7 @@ const CHAT_SYSTEM_I18N = {
     helpLabel: 'HELP',
     connecting: 'Connecting to channel "{channel}"...',
     connected: 'Connected to "{channel}" chat',
+    waitingForYouTubeLive: 'Waiting for "{channel}" live chat...',
     channelNotFound: 'Channel {channel} was not found',
     connectionFailed: 'Could not connect to Kick chat for "{channel}"',
     overlayHelp: 'To hide/show the window use Windows "Ctrl + Alt + A", Mac "CTRL + OPTION + A".'
@@ -1282,6 +1455,7 @@ const CHAT_SYSTEM_I18N = {
     helpLabel: 'AYUDA',
     connecting: 'Conectando al canal "{channel}"...',
     connected: 'Conectado al chat de "{channel}"',
+    waitingForYouTubeLive: 'Esperando el chat en directo de "{channel}"...',
     channelNotFound: 'No se encontro el canal {channel}',
     connectionFailed: 'No se pudo conectar al chat de Kick de "{channel}"',
     overlayHelp:
@@ -1292,6 +1466,7 @@ const CHAT_SYSTEM_I18N = {
     helpLabel: 'AIDE',
     connecting: 'Connexion a la chaine "{channel}"...',
     connected: 'Connecte au chat de "{channel}"',
+    waitingForYouTubeLive: 'En attente du chat en direct de "{channel}"...',
     channelNotFound: 'La chaine {channel} est introuvable',
     connectionFailed: 'Impossible de se connecter au chat Kick de "{channel}"',
     overlayHelp:
@@ -1302,6 +1477,7 @@ const CHAT_SYSTEM_I18N = {
     helpLabel: 'HILFE',
     connecting: 'Verbinde mit Kanal "{channel}"...',
     connected: 'Mit Chat von "{channel}" verbunden',
+    waitingForYouTubeLive: 'Warte auf den Livechat von "{channel}"...',
     channelNotFound: 'Kanal {channel} wurde nicht gefunden',
     connectionFailed: 'Kick-Chat von "{channel}" konnte nicht verbunden werden',
     overlayHelp:
@@ -1312,6 +1488,7 @@ const CHAT_SYSTEM_I18N = {
     helpLabel: 'AIUTO',
     connecting: 'Connessione al canale "{channel}"...',
     connected: 'Connesso alla chat di "{channel}"',
+    waitingForYouTubeLive: 'In attesa della chat in diretta di "{channel}"...',
     channelNotFound: 'Canale {channel} non trovato',
     connectionFailed: 'Impossibile connettersi alla chat Kick di "{channel}"',
     overlayHelp:
@@ -1339,6 +1516,92 @@ export function getChatSystemTextWithParams(
   return formatTemplate(getChatSystemText(language, key), params)
 }
 
+const TIKTOK_EVENT_I18N = {
+  'pt-BR': {
+    tiktokFollow: 'Começou a seguir o canal!',
+    tiktokJoin: 'Entrou na live',
+    tiktokShare: 'Compartilhou a live!',
+    tiktokSubscribe: 'Fez uma assinatura no canal!',
+    tiktokGift: 'Enviou {gift}!',
+    giftName: 'um presente'
+  },
+  'en-US': {
+    tiktokFollow: 'Followed the channel!',
+    tiktokJoin: 'Joined the live stream',
+    tiktokShare: 'Shared the live stream!',
+    tiktokSubscribe: 'Subscribed to the channel!',
+    tiktokGift: 'Sent {gift}!',
+    giftName: 'a gift'
+  },
+  'es-ES': {
+    tiktokFollow: '¡Empezó a seguir el canal!',
+    tiktokJoin: 'Se unió al directo',
+    tiktokShare: '¡Compartió el directo!',
+    tiktokSubscribe: '¡Se suscribió al canal!',
+    tiktokGift: '¡Envió {gift}!',
+    giftName: 'un regalo'
+  },
+  'fr-FR': {
+    tiktokFollow: 'Suit désormais la chaîne !',
+    tiktokJoin: 'A rejoint le live',
+    tiktokShare: 'A partagé le live !',
+    tiktokSubscribe: 'S’est abonné à la chaîne !',
+    tiktokGift: 'A envoyé {gift} !',
+    giftName: 'un cadeau'
+  },
+  'de-DE': {
+    tiktokFollow: 'Folgt jetzt dem Kanal!',
+    tiktokJoin: 'Ist dem Livestream beigetreten',
+    tiktokShare: 'Hat den Livestream geteilt!',
+    tiktokSubscribe: 'Hat den Kanal abonniert!',
+    tiktokGift: 'Hat {gift} gesendet!',
+    giftName: 'ein Geschenk'
+  },
+  'it-IT': {
+    tiktokFollow: 'Ha iniziato a seguire il canale!',
+    tiktokJoin: 'È entrato in diretta',
+    tiktokShare: 'Ha condiviso la diretta!',
+    tiktokSubscribe: 'Si è abbonato al canale!',
+    tiktokGift: 'Ha inviato {gift}!',
+    giftName: 'un regalo'
+  }
+}
+
+const TIKTOK_GIFT_NAMES_PT_BR = new Map([
+  ['rose', 'Rosa'],
+  ['heart', 'Coração'],
+  ['finger heart', 'Coração com os dedos'],
+  ['hand hearts', 'Coração com as mãos'],
+  ['ice cream cone', 'Casquinha de sorvete'],
+  ['doughnut', 'Rosquinha'],
+  ['donut', 'Rosquinha'],
+  ['lion', 'Leão'],
+  ['galaxy', 'Galáxia'],
+  ['confetti', 'Confete']
+])
+
+export function getTikTokGiftName(language: unknown, event: TikTokGiftEvent): string {
+  const locale = normalizeLanguage(language)
+  const originalName = event.giftName?.trim()
+  const name = locale === 'pt-BR' ? event.giftNamePtBr?.trim() || originalName : originalName
+  return (
+    (locale === 'pt-BR' && name ? TIKTOK_GIFT_NAMES_PT_BR.get(name.toLowerCase()) : undefined) ||
+    name ||
+    TIKTOK_EVENT_I18N[locale].giftName
+  )
+}
+
+export function getTikTokEventText(language: unknown, event: TikTokChatEvent): string {
+  const locale = normalizeLanguage(language)
+  const text = TIKTOK_EVENT_I18N[locale]
+  if (event.kind !== 'tiktokGift') return text[event.kind]
+
+  const giftName = getTikTokGiftName(locale, event)
+  return formatTemplate(text.tiktokGift, {
+    gift: event.count > 1 ? `${giftName} ×${event.count}` : giftName
+  })
+}
+
 const UPDATE_I18N = {
   'pt-BR': {
     availableTitle: 'Atualização disponível',
@@ -1354,6 +1617,7 @@ const UPDATE_I18N = {
     installNow: 'Reiniciar',
     later: 'Depois',
     retry: 'Tentar de novo',
+    notesHeading: 'Notas da versão',
     notesNew: 'Novidades',
     notesImprovements: 'Melhorias',
     notesFixes: 'Correções',
@@ -1373,6 +1637,7 @@ const UPDATE_I18N = {
     installNow: 'Restart',
     later: 'Later',
     retry: 'Try again',
+    notesHeading: 'Release notes',
     notesNew: "What's new",
     notesImprovements: 'Improvements',
     notesFixes: 'Fixes',
@@ -1392,6 +1657,7 @@ const UPDATE_I18N = {
     installNow: 'Reiniciar',
     later: 'Después',
     retry: 'Reintentar',
+    notesHeading: 'Notas de la versión',
     notesNew: 'Novedades',
     notesImprovements: 'Mejoras',
     notesFixes: 'Correcciones',
@@ -1411,6 +1677,7 @@ const UPDATE_I18N = {
     installNow: 'Redémarrer',
     later: 'Plus tard',
     retry: 'Réessayer',
+    notesHeading: 'Notes de version',
     notesNew: 'Nouveautés',
     notesImprovements: 'Améliorations',
     notesFixes: 'Corrections',
@@ -1430,6 +1697,7 @@ const UPDATE_I18N = {
     installNow: 'Neu starten',
     later: 'Später',
     retry: 'Erneut versuchen',
+    notesHeading: 'Versionshinweise',
     notesNew: 'Neu',
     notesImprovements: 'Verbesserungen',
     notesFixes: 'Korrekturen',
@@ -1449,6 +1717,7 @@ const UPDATE_I18N = {
     installNow: 'Riavvia',
     later: 'Dopo',
     retry: 'Riprova',
+    notesHeading: 'Note di rilascio',
     notesNew: 'Novità',
     notesImprovements: 'Miglioramenti',
     notesFixes: 'Correzioni',
@@ -1458,4 +1727,47 @@ const UPDATE_I18N = {
 
 export function getUpdateI18n(language: unknown) {
   return UPDATE_I18N[normalizeLanguage(language)]
+}
+
+const DONATION_PROMPT_I18N = {
+  'pt-BR': {
+    title: 'Ajude a manter o BooChat',
+    message:
+      'O BooChat continuará gratuito. Estou desempregado no momento e, se você quiser doar qualquer valor, sua contribuição me ajuda a manter o app e continuar trazendo atualizações.',
+    dismiss: 'Agora não'
+  },
+  'en-US': {
+    title: 'Help keep BooChat going',
+    message:
+      'BooChat will stay free. I’m currently out of work, and if you’d like to donate any amount, your support helps me maintain the app and keep releasing updates.',
+    dismiss: 'Not now'
+  },
+  'es-ES': {
+    title: 'Ayuda a mantener BooChat',
+    message:
+      'BooChat seguirá siendo gratis. Ahora mismo estoy sin trabajo. Si quieres donar cualquier cantidad, tu apoyo me ayuda a mantener la aplicación y seguir publicando actualizaciones.',
+    dismiss: 'Ahora no'
+  },
+  'fr-FR': {
+    title: 'Aidez-moi à faire vivre BooChat',
+    message:
+      'BooChat restera gratuit. Je suis actuellement sans emploi. Si vous souhaitez faire un don, quel que soit le montant, votre soutien m’aide à maintenir l’application et à continuer de publier des mises à jour.',
+    dismiss: 'Pas maintenant'
+  },
+  'de-DE': {
+    title: 'Hilf mit, BooChat am Laufen zu halten',
+    message:
+      'BooChat bleibt kostenlos. Ich bin derzeit arbeitslos. Wenn du einen beliebigen Betrag spenden möchtest, hilft mir das, die App zu pflegen und weiter Updates zu veröffentlichen.',
+    dismiss: 'Jetzt nicht'
+  },
+  'it-IT': {
+    title: 'Aiutami a mantenere BooChat',
+    message:
+      'BooChat resterà gratuito. Al momento sono senza lavoro. Se vuoi donare una cifra a tua scelta, il tuo sostegno mi aiuta a mantenere l’app e a continuare a pubblicare aggiornamenti.',
+    dismiss: 'Non ora'
+  }
+} as const
+
+export function getDonationPromptI18n(language: unknown) {
+  return DONATION_PROMPT_I18N[normalizeLanguage(language)]
 }
